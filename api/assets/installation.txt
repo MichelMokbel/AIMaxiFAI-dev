@@ -1,0 +1,11 @@
+From your terminal:
+1. Clone repo: git clone https://github.com/khaledmoawad1/AIMaxiFAI.git # You may need to install git
+2. Install UV: 
+windows: powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+mac/linux: curl -LsSf https://astral.sh/uv/install.sh | sh
+3. Restart device/terminal
+4. Go to the repo path from the terminal: cd AIMaxiFAI
+5. Install libraries: uv sync
+6. Run system:
+webcam: uv run python src/main.py --webcam
+saved video: uv run python src/main.py --video /path/to/video

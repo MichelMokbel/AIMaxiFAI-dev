@@ -1,0 +1,99 @@
+# AI Trainer Configuration
+paths:
+  input_video: "./assets/videos/omar_videos/test1.mp4"
+  output_dir: "./assets/output"
+  model: "./assets/models/yolo11x-pose.pt"
+  segmentation_model: "./assets/models/yolo11s-seg.pt"
+  voice_messages: "./assets/voice_messages/Tone_A"
+
+# Display settings
+display:
+  width: 1280
+  show_window: true
+
+# Video processing settings
+video:
+  use_webcam: false
+  webcam_id: 0
+  show_visualize: true  # Show real-time visualization
+
+# Voice settings
+voice:
+  enabled: true  # Enable/disable voice messages
+  volume: 0.7    # Volume level (0.0 to 1.0)
+
+# Countdown settings
+countdown:
+  time: 5  # Countdown time in seconds
+
+side_difference:
+  confidence_threshold: 0.25 
+
+# Segmentation settings
+segmentation:
+  enabled: true
+  overlay_alpha: 0.3
+  contour_color: [0, 255, 0]  # Green (B, G, R)
+  contour_thickness: 2
+
+# Squat angle thresholds
+angles:
+  knee:
+    min_threshold: 90    # minimum angle for successful squat (degrees)
+    max_threshold: 160   # maximum angle for standing position (degrees)
+  hip:
+    min_threshold: 45    # minimum hip angle for valid squat form (degrees)
+    max_threshold: 170   # maximum hip angle for standing position (degrees)
+
+# Experience settings (per-level rep success thresholds)
+experience:
+  level: intermediate  # beginner | intermediate | advanced
+  thresholds:
+    beginner:
+      knee_min: 85.0
+      knee_max: 170.0
+      hip_min: 140.0
+      hip_max: 200.0
+      hold_frames_factor: 0.10   # fraction of fps to hold at bottom
+    intermediate:
+      knee_min: 80.0
+      knee_max: 175.0
+      hip_min: 145.0
+      hip_max: 195.0
+      hold_frames_factor: 0.15
+    advanced:
+      knee_min: 75.0
+      knee_max: 178.0
+      hip_min: 150.0
+      hip_max: 190.0
+      hold_frames_factor: 0.20
+
+# YOLO11 pose keypoint indices (0-indexed)
+keypoints:
+  nose: 0
+  left_eye: 1
+  right_eye: 2
+  left_ear: 3
+  right_ear: 4
+  left_shoulder: 5
+  right_shoulder: 6
+  left_elbow: 7
+  right_elbow: 8
+  left_wrist: 9
+  right_wrist: 10
+  left_hip: 11
+  right_hip: 12
+  left_knee: 13
+  right_knee: 14
+  left_ankle: 15
+  right_ankle: 16
+
+# Visualization settings
+visualization:
+  font_scale: 0.5
+  thickness: 2
+  colors:
+    knee_line: [0, 255, 255]      # Cyan for knee angle
+    hip_line: [255, 0, 255]       # Magenta for hip angle
+    keypoints: [255, 255, 0]      # Yellow for keypoints
+    text: [255, 255, 255]         # White for text

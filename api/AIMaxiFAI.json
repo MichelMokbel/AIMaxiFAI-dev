@@ -1,0 +1,569 @@
+{
+	"info": {
+		"_postman_id": "ai-trainer-api-collection",
+		"name": "AI Trainer API",
+		"description": "Complete API collection for AI Trainer exercise analysis system",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "ai-trainer-api"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/health/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"health",
+								""
+							]
+						},
+						"description": "Comprehensive health check - combines liveness, readiness, and detailed dependency status"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Test health check response",
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has required fields', function () {",
+									"    const responseJson = pm.response.json();",
+									"    ",
+									"    pm.expect(responseJson).to.have.property('status');",
+									"    pm.expect(responseJson).to.have.property('timestamp');",
+									"    pm.expect(responseJson).to.have.property('version');",
+									"    pm.expect(responseJson).to.have.property('dependencies');",
+									"});",
+									"",
+									"pm.test('Status is valid', function () {",
+									"    const responseJson = pm.response.json();",
+									"    const validStatuses = ['healthy', 'unhealthy'];",
+									"    pm.expect(validStatuses).to.include(responseJson.status);",
+									"});",
+									"",
+									"// Log the response for debugging",
+									"console.log('Health Check Response:');",
+									"console.log('  Status:', pm.response.json().status);",
+									"console.log('  Version:', pm.response.json().version);",
+									"console.log('  Timestamp:', pm.response.json().timestamp);",
+									"console.log('  Dependencies:', pm.response.json().dependencies);"
+								]
+							}
+						}
+					]
+				}
+			],
+			"description": "Single comprehensive health check endpoint for monitoring API status"
+		},
+		{
+			"name": "Video Analysis",
+			"item": [
+				{
+					"name": "Analyze Video File",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "Video file to analyze (MP4, AVI, MOV, MKV, WEBM)"
+								},
+								{
+									"key": "exercise_type",
+									"value": "squat",
+									"type": "text",
+									"description": "Type of exercise to analyze"
+								},
+								{
+									"key": "experience_level",
+									"value": "intermediate",
+									"type": "text",
+									"description": "User experience level (beginner, intermediate, advanced)"
+								},
+								{
+									"key": "force_front_view",
+									"value": "false",
+									"type": "text",
+									"description": "Force front-view analysis"
+								},
+								{
+									"key": "enable_voice_feedback",
+									"value": "true",
+									"type": "text",
+									"description": "Enable voice feedback during analysis"
+								},
+								{
+									"key": "enable_segmentation",
+									"value": "true",
+									"type": "text",
+									"description": "Enable person segmentation overlay"
+								},
+								{
+									"key": "show_visualization",
+									"value": "false",
+									"type": "text",
+									"description": "Show real-time visualization"
+								},
+								{
+									"key": "voice_volume",
+									"value": "0.7",
+									"type": "text",
+									"description": "Voice feedback volume (0.0 to 1.0)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/video/analyze",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"video",
+								"analyze"
+							]
+						},
+						"description": "Upload and analyze a video file for exercise form"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Check if the response is successful",
+									"if (pm.response.code === 200) {",
+									"    const responseJson = pm.response.json();",
+									"    ",
+									"    // Extract analysis_id from response",
+									"    if (responseJson.analysis_id) {",
+									"        pm.collectionVariables.set('analysis_id', responseJson.analysis_id);",
+									"        console.log('Analysis ID captured:', responseJson.analysis_id);",
+									"        console.log('Analysis Status:', responseJson.status);",
+									"        console.log('Exercise Type:', responseJson.exercise_type);",
+									"    } else {",
+									"        console.log('Warning: No analysis_id found in response');",
+									"    }",
+									"} else {",
+									"    console.log('Request failed with status:', pm.response.code);",
+									"    console.log('Response:', pm.response.text());",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Start Webcam Analysis",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"webcam_id\": 0,\n  \"exercise_type\": \"squat\",\n  \"experience_level\": \"intermediate\",\n  \"force_front_view\": false,\n  \"enable_voice_feedback\": true,\n  \"enable_segmentation\": true,\n  \"show_visualization\": true,\n  \"voice_volume\": 0.7\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/video/webcam/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"video",
+								"webcam",
+								"start"
+							]
+						},
+						"description": "Start real-time webcam analysis"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Check if the response is successful",
+									"if (pm.response.code === 200) {",
+									"    const responseJson = pm.response.json();",
+									"    ",
+									"    // Extract analysis_id from response",
+									"    if (responseJson.analysis_id) {",
+									"        pm.collectionVariables.set('analysis_id', responseJson.analysis_id);",
+									"        console.log('Webcam Analysis ID captured:', responseJson.analysis_id);",
+									"        console.log('Analysis Status:', responseJson.status);",
+									"        console.log('Exercise Type:', responseJson.exercise_type);",
+									"    } else {",
+									"        console.log('Warning: No analysis_id found in response');",
+									"    }",
+									"} else {",
+									"    console.log('Request failed with status:', pm.response.code);",
+									"    console.log('Response:', pm.response.text());",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Analysis Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/video/analysis/{{analysis_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"video",
+								"analysis",
+								"{{analysis_id}}",
+								"status"
+							]
+						},
+						"description": "Get the current status and progress of a video analysis"
+					},
+					"response": []
+				},
+				{
+					"name": "Stop Analysis",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/video/analysis/{{analysis_id}}/stop",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"video",
+								"analysis",
+								"{{analysis_id}}",
+								"stop"
+							]
+						},
+						"description": "Stop a running analysis (primarily for webcam analysis)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Analysis",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/video/analysis/{{analysis_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"video",
+								"analysis",
+								"{{analysis_id}}"
+							]
+						},
+						"description": "Delete analysis and clean up associated files"
+					},
+					"response": []
+				},
+				{
+					"name": "Download Analysis Video",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/video/analysis/{{analysis_id}}/download",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"video",
+								"analysis",
+								"{{analysis_id}}",
+								"download"
+							]
+						},
+						"description": "Download the processed analysis video"
+					},
+					"response": []
+				}
+			],
+			"description": "Video analysis endpoints for processing exercise videos"
+		},
+		{
+			"name": "Analysis Results",
+			"item": [
+				{
+					"name": "Get Complete Analysis Results",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/{{analysis_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								"{{analysis_id}}"
+							]
+						},
+						"description": "Get comprehensive analysis results including all metrics and data"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Velocity Metrics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/{{analysis_id}}/metrics",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								"{{analysis_id}}",
+								"metrics"
+							]
+						},
+						"description": "Get detailed velocity-based training metrics for each rep"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Summary Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/{{analysis_id}}/summary",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								"{{analysis_id}}",
+								"summary"
+							]
+						},
+						"description": "Get aggregated statistics across all reps analyzed"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Exercise Results",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/{{analysis_id}}/exercise",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								"{{analysis_id}}",
+								"exercise"
+							]
+						},
+						"description": "Get basic exercise analysis results including rep counts and form analysis"
+					},
+					"response": []
+				},
+				{
+					"name": "Download Analysis File",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/{{analysis_id}}/files/{{file_type}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								"{{analysis_id}}",
+								"files",
+								"{{file_type}}"
+							]
+						},
+						"description": "Download specific analysis files by type (video, audio, data, metadata)"
+					},
+					"response": []
+				},
+				{
+					"name": "List All Analyses",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								""
+							]
+						},
+						"description": "List all available analyses with basic information"
+					},
+					"response": []
+				},
+				{
+					"name": "Cleanup Old Analyses",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analysis/cleanup?days_old=7",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"analysis",
+								"cleanup"
+							],
+							"query": [
+								{
+									"key": "days_old",
+									"value": "7",
+									"description": "Number of days after which to clean up files"
+								}
+							]
+						},
+						"description": "Clean up old analysis files"
+					},
+					"response": []
+				}
+			],
+			"description": "Analysis results endpoints for retrieving processed data and metrics"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Pre-request script for AI Trainer API Collection",
+					"// This script runs before each request",
+					"",
+					"// Log current analysis_id if it exists",
+					"const currentAnalysisId = pm.collectionVariables.get('analysis_id');",
+					"if (currentAnalysisId) {",
+					"    console.log('Current Analysis ID:', currentAnalysisId);",
+					"} else {",
+					"    console.log('No Analysis ID set yet. Run a video analysis first.');",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection-level test script",
+					"// This script runs after each request",
+					"",
+					"// Log response details for debugging",
+					"console.log('Response Status:', pm.response.code);",
+					"console.log('Response Time:', pm.response.responseTime + 'ms');",
+					"",
+					"// Check if this was an analysis request that should have set an analysis_id",
+					"const requestName = pm.info.requestName;",
+					"if (requestName === 'Analyze Video File' || requestName === 'Start Webcam Analysis') {",
+					"    if (pm.response.code === 200) {",
+					"        const responseJson = pm.response.json();",
+					"        if (responseJson.analysis_id) {",
+					"            console.log('✅ Analysis ID automatically captured and stored in collection variable');",
+					"        } else {",
+					"            console.log('⚠️ Analysis request succeeded but no analysis_id in response');",
+					"        }",
+					"    } else {",
+					"        console.log('❌ Analysis request failed - check request parameters');",
+					"    }",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string",
+			"description": "Base URL for the AI Trainer API"
+		},
+		{
+			"key": "analysis_id",
+			"value": "",
+			"type": "string",
+			"description": "Analysis ID returned from video analysis endpoints"
+		},
+		{
+			"key": "file_type",
+			"value": "video",
+			"type": "string",
+			"description": "File type for download (video, audio, data, metadata)"
+		}
+	]
+}
